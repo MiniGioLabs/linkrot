@@ -1,0 +1,15 @@
+[project]
+name = "linkrot"
+version = "0.1.0"
+description = "Dead link checker — paste URLs, find broken ones instantly"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "aiohttp>=3.14.3",
+    "aiosqlite>=0.22.1",
+    "fastapi>=0.140.0",
+    "itsdangerous>=2.2.0",
+    "jinja2>=3.1.6",
+    "python-multipart>=0.0.32",
+    "uvicorn>=0.51.0",
+]

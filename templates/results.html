@@ -1,0 +1,81 @@
+<div id="results" class="mt-6 fade-in">
+    <!-- Summary bar -->
+    <div class="flex gap-2 mb-4 text-xs font-medium">
+        <span class="flex items-center gap-1 bg-emerald-900/50 text-emerald-400 px-3 py-1.5 rounded-lg">
+            <span class="text-base leading-none">●</span> {{ alive }} alive
+        </span>
+        {% if redirects %}
+        <span class="flex items-center gap-1 bg-amber-900/50 text-amber-400 px-3 py-1.5 rounded-lg">
+            <span class="text-base leading-none">↗</span> {{ redirects }} redirect{{ 's' if redirects != 1 }}
+        </span>
+        {% endif %}
+        {% if warns %}
+        <span class="flex items-center gap-1 bg-orange-900/50 text-orange-400 px-3 py-1.5 rounded-lg">
+            <span class="text-base leading-none">⚠</span> {{ warns }} rate-limited
+        </span>
+        {% endif %}
+        {% if dead %}
+        <span class="flex items-center gap-1 bg-red-900/50 text-red-400 px-3 py-1.5 rounded-lg">
+            <span class="text-base leading-none">✕</span> {{ dead }} dead
+        </span>
+        {% endif %}
+    </div>
+
+    {% if dead %}
+    <button
+        data-dead-urls="{{ dead_urls | e }}"
+        onclick="var b=this;navigator.clipboard.writeText(this.dataset.deadUrls).then(function(){b.innerHTML='✅ Copied!';setTimeout(function(){b.innerHTML='📋 Copy {{ dead }} dead link{{ 's' if dead != 1 }}'},2000)})"
+        class="w-full mb-4 bg-red-900/30 hover:bg-red-900/50 text-red-300 text-xs font-medium py-2 px-4 rounded-lg transition-colors"
+    >
+        📋 Copy {{ dead }} dead link{{ 's' if dead != 1 }}
+    </button>
+    {% endif %}
+
+    <!-- Results list -->
+    <div class="space-y-1.5">
+    {% for r in results %}
+        <div class="flex items-start gap-3 px-3 py-2.5 rounded-lg
+            {% if r.cls == 'alive' %}bg-emerald-900/10 border border-emerald-900/30
+            {% elif r.cls == 'redirect' %}bg-amber-900/10 border border-amber-900/30
+            {% elif r.cls == 'warn' %}bg-orange-900/10 border border-orange-900/30
+            {% else %}bg-red-900/10 border border-red-900/30{% endif %}">
+            <span class="shrink-0 text-base leading-6 mt-0.5
+                {% if r.cls == 'alive' %}text-emerald-400
+                {% elif r.cls == 'redirect' %}text-amber-400
+                {% elif r.cls == 'warn' %}text-orange-400
+                {% else %}text-red-400{% endif %}">
+                {% if r.cls == 'alive' %}●
+                {% elif r.cls == 'redirect' %}↗
+                {% elif r.cls == 'warn' %}⚠
+                {% else %}✕{% endif %}
+            </span>
+            <div class="min-w-0 flex-1">
+                <div class="text-xs text-gray-300 break-all">{{ r.url }}</div>
+                <div class="text-[11px] mt-0.5
+                    {% if r.cls == 'alive' %}text-emerald-500
+                    {% elif r.cls == 'redirect' %}text-amber-500
+                    {% elif r.cls == 'warn' %}text-orange-500
+                    {% else %}text-red-500{% endif %}">
+                    {{ r.label }}
+                    {% if r.final_url %}
+                    → <span class="text-gray-500 break-all">{{ r.final_url }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% if r.status %}
+            <span class="shrink-0 text-[11px] font-mono px-1.5 py-0.5 rounded
+                {% if r.cls == 'alive' %}bg-emerald-900/40 text-emerald-300
+                {% elif r.cls == 'redirect' %}bg-amber-900/40 text-amber-300
+                {% elif r.cls == 'warn' %}bg-orange-900/40 text-orange-300
+                {% else %}bg-red-900/40 text-red-300{% endif %}">
+                {{ r.status }}
+            </span>
+            {% endif %}
+        </div>
+    {% endfor %}
+    </div>
+
+    <p class="text-xs text-gray-600 text-center mt-4">
+        {{ total }} URL{{ 's' if total != 1 }} checked
+    </p>
+</div>
